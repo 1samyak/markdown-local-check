@@ -1,14 +1,22 @@
 # Markdown Local Check
 
-Offline existence checks for simple local Markdown links. Useful before committing docs.
+A quick offline pass for broken local links in documentation, especially after moving or renaming files. It checks simple inline link and image targets and rejects paths that resolve outside the repository root, including symlink escapes.
 
-    python mdcheck.py README.md --root .
-    python -m unittest -v
+```sh
+python mdcheck.py README.md --root .
+# local links valid
+```
 
-Example: [checker code](mdcheck.py), [tests](test_mdcheck.py).
+For instance, links to [the checker](mdcheck.py) and [its tests](test_mdcheck.py) are verified relative to this file. Paths beginning with / are interpreted relative to the supplied repository root, and percent-encoded spaces are decoded.
 
-Supports simple inline link/image destinations without titles, percent-encoded spaces, relative paths, and repository-root paths starting with /. Reports missing targets and attempts to escape the supplied root, even via symlinks.
+The checker skips fenced code, external URLs, standalone fragments and inline links with titles. It does not implement CommonMark parsing, heading checks, link definitions, nested parentheses or every inline-code edge case. It never fetches network URLs. Expect this to catch straightforward file-path regressions alongside, not in place of, your documentation parser.
 
-Limitations: not a Markdown/CommonMark parser. It skips fenced code and external URLs, does not check heading anchors, link-reference definitions, titles, nested parentheses, or every inline-code edge case. The command never fetches URLs. Exit 0 means no problems found, 1 means issues, 2 means an input error.
+Exit 0 means no findings, 1 lists issues with line numbers, and 2 identifies an input error. Python users can import `check_file(markdown, root)`.
 
-Python 3.10+. MIT licensed.
+Python 3.10+, no dependencies. For regression checks:
+
+```sh
+python -m unittest -v
+```
+
+MIT licensed.
